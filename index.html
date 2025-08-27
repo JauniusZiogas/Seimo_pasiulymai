@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="lt" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seimo Veiklos Tobulinimas: Interaktyvi Ataskaita</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutral (Slate, Zinc, Amber) -->
+    <!-- Application Structure Plan: Sukurta teminė, prietaisų skydelio stiliaus vieno puslapio aplikacija (SPA), siekiant pakeisti linijinę ataskaitos struktūrą į nelinearinę, tyrinėjamą patirtį. Struktūra suskirstyta į logines sekcijas (Santrauka, Problemos, Pasiūlymai, Tarptautinė Praktika, Įgyvendinimas), kurias galima pasiekti per fiksuotą navigaciją. Pagrindinis interaktyvumas sutelktas į 5 pagrindinius pasiūlymus, kurie pateikiami kaip interaktyvios kortelės ir detalizuojami atskiroje sekcijoje. Toks modelis pasirinktas, nes leidžia vartotojui greitai suvokti esmę ir gilintis tik į dominančias sritis, o ne skaityti ilgą dokumentą. Vartotojo kelias: apžvalga -> dominančio pasiūlymo pasirinkimas -> gilesnė analizė -> palyginimas su kitomis šalimis -> įgyvendinimo plano supratimas. -->
+    <!-- Visualization & Content Choices: Ataskaitos informacija -> Tikslas -> Vizualizacija/Pateikimas -> Interakcija -> Pagrindimas -> Biblioteka/Metodas. 1. 5 Pasiūlymai -> Informuoti/Sužadinti susidomėjimą -> Interaktyvios kortelės su piktogramomis -> Užvedus pelę paryškėja, paspaudus nuveda į detalų aprašymą -> Intuityvus būdas naršyti pagrindines idėjas -> HTML/CSS/JS. 2. Vertinimo kriterijai -> Palyginti pasiūlymus -> Radaro diagrama -> Užvedus pelę rodomi tikslūs balai -> Efektyvus būdas vizualiai palyginti kelis elementus pagal daug kriterijų -> Chart.js (Canvas). 3. Tarptautinė praktika -> Palyginti/Informuoti -> Interaktyvūs mygtukai/kortelės -> Paspaudus mygtuką parodomas atitinkamos šalies aprašymas -> Išlaikoma švari sąsaja, išvengiama informacijos pertekliaus -> HTML/CSS/JS. 4. Dabartiniai procesai ("skausmo taškai") -> Informuoti/Iliustruoti problemą -> Struktūrinė schema -> Statinė vizualizacija -> Aiškiai parodo proceso fragmentaciją -> HTML/CSS (Tailwind). -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #f59e0b; /* amber-500 */
+            border-bottom-color: #f59e0b; /* amber-500 */
+        }
+        .proposal-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .proposal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-700">
+
+    <header class="bg-white/80 backdrop-blur-lg shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-xl font-bold text-slate-800">Seimo Reforma</h1>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#santrauka" class="nav-link px-3 py-2 text-sm font-medium">Santrauka</a>
+                        <a href="#problemos" class="nav-link px-3 py-2 text-sm font-medium">Problemos</a>
+                        <a href="#pasiulymai" class="nav-link px-3 py-2 text-sm font-medium">5 Pasiūlymai</a>
+                        <a href="#palyginimas" class="nav-link px-3 py-2 text-sm font-medium">Tarptautinė Praktika</a>
+                        <a href="#igyvendinimas" class="nav-link px-3 py-2 text-sm font-medium">Įgyvendinimas</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="santrauka" class="py-16 sm:py-20 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Seimo veiklos modernizavimas pasitelkiant DI ir procesų reformą</h2>
+                <p class="mt-4 max-w-3xl mx-auto text-lg text-slate-600">Ši interaktyvi ataskaita pristato 5 esminius, teisiškai įgyvendinamus pasiūlymus, skirtus Seimo darbo efektyvumui ir teisėkūros kokybei didinti. Analizė apima procesų diagnostiką, tarptautinę patirtį ir dirbtinio intelekto (DI) taikymo galimybes.</p>
+            </div>
+        </section>
+
+        <section id="problemos" class="py-16 sm:py-20">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold tracking-tight text-slate-900">Institucinio efektyvumo diagnostika</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-slate-600">Atlikus analizę, identifikuoti keli esminiai „skausmo taškai“, mažinantys Seimo veiklos našumą ir reputaciją. Šie trūkumai lemia neefektyvų laiko paskirstymą, skaidrumo stoką ir fragmentuotą teisėkūros kokybės priežiūrą.</p>
+                </div>
+                <div class="mt-12 max-w-4xl mx-auto p-8 bg-white rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold text-center text-slate-800 mb-6">Dabartinio proceso "Skausmo taškai"</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                        <div class="p-4 border border-red-200 bg-red-50 rounded-lg">
+                            <h4 class="font-semibold text-red-800">Vadovybės laiko švaistymas</h4>
+                            <p class="text-sm text-red-700 mt-1">Per daug laiko skiriama formalumams, o ne strateginiam valdymui ir diskusijų esmei.</p>
+                        </div>
+                        <div class="p-4 border border-yellow-300 bg-yellow-50 rounded-lg">
+                            <h4 class="font-semibold text-yellow-800">Pareigūnų skyrimo trūkumai</h4>
+                            <p class="text-sm text-yellow-700 mt-1">Stokojama standartizuotos, skaidrios vertinimo tvarkos, kyla reputacinės rizikos.</p>
+                        </div>
+                        <div class="p-4 border-blue-200 bg-blue-50 rounded-lg">
+                            <h4 class="font-semibold text-blue-800">Fragmentuota teisėkūros kokybė</h4>
+                            <p class="text-sm text-blue-700 mt-1">Trūksta ex-ante kokybės patikros ("vartų") ir ex-post poveikio vertinimo.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pasiulymai" class="py-16 sm:py-20 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold tracking-tight text-slate-900">Penki strateginiai pasiūlymai</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-slate-600">Siūlomi sprendimai sukuria integruotą sistemą, kuri pertvarkytų Seimo veiklą nuo reaktyvios prie strateginės, nuo fragmentiškos prie integruotos ir nuo rankinės prie duomenimis pagrįstos.</p>
+                </div>
+
+                <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                    <div class="proposal-card p-6 bg-slate-50 rounded-xl text-center cursor-pointer" onclick="showProposal(1)">
+                        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                            <span class="text-2xl">👤</span>
+                        </div>
+                        <h3 class="mt-4 text-lg font-semibold text-slate-800">Pareigūnų skyrimo standartas</h3>
+                        <p class="mt-1 text-sm text-slate-600">Skaidri atranka su DI patikra.</p>
+                    </div>
+                    <div class="proposal-card p-6 bg-slate-50 rounded-xl text-center cursor-pointer" onclick="showProposal(2)">
+                        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                            <span class="text-2xl">🛡️</span>
+                        </div>
+                        <h3 class="mt-4 text-lg font-semibold text-slate-800">Teisėkūros kokybės „vartai“</h3>
+                        <p class="mt-1 text-sm text-slate-600">Privaloma ex-ante patikra.</p>
+                    </div>
+                    <div class="proposal-card p-6 bg-slate-50 rounded-xl text-center cursor-pointer" onclick="showProposal(3)">
+                        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                            <span class="text-2xl">🖥️</span>
+                        </div>
+                        <h3 class="mt-4 text-lg font-semibold text-slate-800">Pirmininko „operacinis pultas“</h3>
+                        <p class="mt-1 text-sm text-slate-600">Realaus laiko posėdžių valdymas.</p>
+                    </div>
+                    <div class="proposal-card p-6 bg-slate-50 rounded-xl text-center cursor-pointer" onclick="showProposal(4)">
+                        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                            <span class="text-2xl">🏛️</span>
+                        </div>
+                        <h3 class="mt-4 text-lg font-semibold text-slate-800">Kanclerio įgaliojimų stiprinimas</h3>
+                        <p class="mt-1 text-sm text-slate-600">Aktyvus darbo planavimas ir KPI.</p>
+                    </div>
+                    <div class="proposal-card p-6 bg-slate-50 rounded-xl text-center cursor-pointer" onclick="showProposal(5)">
+                        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                            <span class="text-2xl">🔬</span>
+                        </div>
+                        <h3 class="mt-4 text-lg font-semibold text-slate-800">Strateginės darbotvarkės kabinetas</h3>
+                        <p class="mt-1 text-sm text-slate-600">"Policy lab" su DI scenarijais.</p>
+                    </div>
+                </div>
+
+                <div id="proposal-details" class="mt-12"></div>
+            </div>
+        </section>
+
+        <section id="palyginimas" class="py-16 sm:py-20">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold tracking-tight text-slate-900">Tarptautinė geriausia praktika</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-slate-600">Lyginamoji analizė atskleidžia, kaip pažangūs Vakarų parlamentai sprendžia panašias problemas, diegdami nepriklausomas priežiūros institucijas, stiprindami administraciją ir pasitelkdami technologijas.</p>
+                </div>
+                <div class="mt-12 max-w-5xl mx-auto">
+                    <div class="flex flex-wrap justify-center gap-2 mb-8">
+                        <button class="country-btn active bg-amber-500 text-white px-4 py-2 rounded-md text-sm font-medium" onclick="showCountry('uk')">Jungtinė Karalystė</button>
+                        <button class="country-btn bg-white text-slate-700 px-4 py-2 rounded-md text-sm font-medium" onclick="showCountry('se')">Švedija</button>
+                        <button class="country-btn bg-white text-slate-700 px-4 py-2 rounded-md text-sm font-medium" onclick="showCountry('de')">Vokietija</button>
+                        <button class="country-btn bg-white text-slate-700 px-4 py-2 rounded-md text-sm font-medium" onclick="showCountry('ee')">Estija</button>
+                    </div>
+                    <div id="country-details" class="bg-white p-8 rounded-xl shadow-lg transition-opacity duration-300">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="igyvendinimas" class="py-16 sm:py-20 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold tracking-tight text-slate-900">Įgyvendinimo planas ir vertinimas</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-slate-600">Sėkmingam reformų įgyvendinimui siūlomas laipsniškas požiūris, pradedant nuo pilotinių projektų. Pasiūlymų prioritetai nustatyti pagal poveikio, įgyvendinamumo, kainos/naudos ir rizikos kriterijus.</p>
+                </div>
+                <div class="mt-12">
+                    <div class="chart-container">
+                        <canvas id="kpiChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-800 text-white mt-16">
+        <div class="container mx-auto py-8 px-4 sm:px-6 lg:px-8 text-center text-sm text-slate-400">
+            <p>&copy; 2025 Interaktyvi Seimo veiklos tobulinimo ataskaita. Sukurta remiantis pateiktu tyrimu.</p>
+        </div>
+    </footer>
+
+    <script>
+        const proposals = {
+            1: {
+                title: '1. Pareigūnų skyrimo standartas',
+                content: `
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Problema ir sprendimas</h4>
+                    <p class="mb-4">Dabartinės skyrimo procedūros yra nepakankamai standartizuotos, todėl kyla skaidrumo ir reputacijos rizikos. Siūloma įdiegti formalizuotą, nuopelnais pagrįstą atrankos tvarką, papildytą DI įrankiu, kuris atliktų išankstinę kandidatų patikrą (interesų konfliktai, reputacinės rizikos).</p>
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Teisinis pagrindas</h4>
+                    <p class="mb-4">Reikalingas Seimo statuto pakeitimas, įtvirtinantis vertinimo standartą ir skaidrumo užtikrinimo tvarką, bei Seimo valdybos nutarimas, detalizuojantis metodiką.</p>
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">90 dienų pilotinis planas</h4>
+                    <p>Išbandyti DI įrankį Seimo valdybos skiriamų pareigūnų atrankai. Įrankis analizuotų viešai prieinamus duomenis ir identifikuotų potencialias „raudonas vėliavas“, paliekant galutinį sprendimą žmogui.</p>
+                `
+            },
+            2: {
+                title: '2. Teisėkūros kokybės „vartai“ (LQAT)',
+                content: `
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Problema ir sprendimas</h4>
+                    <p class="mb-4">Teisės aktų kokybės kontrolė yra fragmentiška. Siūloma įdiegti privalomą ex-ante peržiūros mechanizmą (LQAT), kurį atliktų Teisės departamentas, pasitelkęs DI įrankius. Tai užtikrintų, kad projektai būtų teisiškai nuoseklūs ir kokybiški.</p>
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Teisinis pagrindas</h4>
+                    <p class="mb-4">Reikalingas Seimo statuto pakeitimas, nustatantis, kad projektas negali būti registruojamas be LQAT pažymos. Teisės departamentas taptų privalomos kontrolės institucija.</p>
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Pilotinis planas</h4>
+                    <p>Sukurti ir išbandyti DI įrankį, kuris atliktų automatizuotą terminijos, teisinio nuoseklumo ir dubliavimosi su esamu teisiniu lauku patikrą.</p>
+                `
+            },
+            3: {
+                title: '3. Seimo pirmininko „operacinis pultas“',
+                content: `
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Problema ir sprendimas</h4>
+                    <p class="mb-4">Seimo pirmininkas yra per daug apkrautas procedūriniais veiksmais. Siūlomas „operacinis pultas“ – skaitmeninė sistema su DI asistentu, kuri automatizuotų posėdžių valdymą (laiko kontrolė, kalbėtojų eilė, normų paieška).</p>
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Teisinis pagrindas</h4>
+                    <p class="mb-4">Nereikia Statuto keitimų. Užtenka Seimo valdybos nutarimo, patvirtinančio naujų operacinių įrankių naudojimo taisykles.</p>
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Pilotinis planas</h4>
+                    <p>Sukurti minimalų IT priedą (integruotą ekraną) Seimo pirmininko darbo vietoje, kuris realiu laiku teiktų informaciją apie posėdžio eigą ir procedūrinius klausimus.</p>
+                `
+            },
+            4: {
+                title: '4. Kanclerio įgaliojimų stiprinimas',
+                content: `
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Problema ir sprendimas</h4>
+                    <p class="mb-4">Seimo kanceliarija veikia reaktyviai, trūksta aktyvaus darbo planavimo. Siūloma sustiprinti kanclerio vaidmenį, suteikiant jam aiškius įgaliojimus ir KPI už Seimo darbo planavimą, komitetų koordinaciją ir informacinę paramą nariams.</p>
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Teisinis pagrindas</h4>
+                    <p class="mb-4">Reikalingas Seimo statuto pakeitimas, išplečiantis kanclerio atsakomybes, ir Seimo valdybos nutarimas dėl konkrečių KPI.</p>
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Pilotinis planas</h4>
+                    <p>Sukurti centralizuotą žinių bazę su DI dokumentų santraukų funkcija, siekiant pagerinti informacijos prieinamumą Seimo nariams.</p>
+                `
+            },
+            5: {
+                title: '5. Strateginės darbotvarkės kabinetas',
+                content: `
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Problema ir sprendimas</h4>
+                    <p class="mb-4">Seimas stokoja ilgalaikio, strateginio politikos planavimo. Siūloma įsteigti nedidelį, lankstų strateginį kabinetą („politinę laboratoriją“), kuris atliktų strateginį ex-ante ir ex-post poveikio vertinimą, naudodamas DI scenarijų modeliavimui.</p>
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">Teisinis pagrindas</h4>
+                    <p class="mb-4">Gali būti įkurtas Seimo valdybos nutarimu, nereikia keisti Statuto.</p>
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">6 mėnesių pilotinis planas</h4>
+                    <p>Išanalizuoti 3-5 strateginius, horizontalius klausimus (pvz., demografija, energetika), pasitelkiant DI įrankius scenarijų modeliavimui ir poveikio prognozavimui.</p>
+                `
+            }
+        };
+
+        const countries = {
+            uk: {
+                title: 'Jungtinė Karalystė: Nuopelnų principas',
+                content: `JK viešųjų pareigūnų skyrimo sistema evoliucionavo nuo neformalios praktikos iki griežtai reguliuojamos, nuopelnais grįstos tvarkos. Įsteigtas nepriklausomas Viešųjų pareigūnų skyrimo komisaras, kuris užtikrina, kad atranka būtų atvira, sąžininga ir pagrįsta Lordo Nolano viešojo gyvenimo principais (objektyvumas, atskaitomybė, atvirumas). Tai puikus modelis centralizuotai, nepriklausomai priežiūrai.`
+            },
+            se: {
+                title: 'Švedija: Teisėkūros taryba (Lagrådet)',
+                content: `Švedijoje veikia Teisėkūros taryba, sudaryta iš aukščiausių teismų teisėjų. Ji peržiūri įstatymų projektus ir teikia nuomonę dėl jų teisinio pagrįstumo ir konstitucingumo. Nors išvados yra patariamosios, praktikoje jų dažniausiai laikomasi. Tai užtikrina aukštą teisinę ekspertizę, nepažeidžiant parlamento suverenumo.`
+            },
+            de: {
+                title: 'Vokietija: Stipri administracija',
+                content: `Vokietijos Bundestago prezidentui padeda profesionalus ir didelis administracinis aparatas (apie 3000 darbuotojų), vadovaujamas Generalinio sekretoriaus. Svarbiausius administracinius klausimus sprendžia Prezidiumas ir Seniūnų taryba. Tai leidžia parlamento vadovui deleguoti formalumus ir susitelkti į strateginius klausimus.`
+            },
+            ee: {
+                title: 'Estija: Įgaliotas teisingumo kancleris',
+                content: `Estijos teisingumo kancleris yra nepriklausomas, parlamento skiriamas pareigūnas su plačiais įgaliojimais. Jis ne tik kontroliuoja įstatymų atitiktį Konstitucijai, bet ir atlieka ombudsmeno funkcijas. Kancleris gali kreiptis į Aukščiausiąjį Teismą dėl teisės akto pripažinimo negaliojančiu. Tai sukuria stiprų, nuo politikos nepriklausomą kontrolės mechanizmą.`
+            }
+        };
+
+        const proposalDetailsContainer = document.getElementById('proposal-details');
+        const countryDetailsContainer = document.getElementById('country-details');
+
+        function showProposal(id) {
+            const proposal = proposals[id];
+            proposalDetailsContainer.innerHTML = `
+                <div class="bg-white p-8 rounded-xl shadow-lg transition-opacity duration-500 ease-in-out">
+                    <h3 class="text-2xl font-bold text-slate-900 mb-4">${proposal.title}</h3>
+                    ${proposal.content}
+                </div>
+            `;
+        }
+
+        function showCountry(id) {
+            const country = countries[id];
+            countryDetailsContainer.style.opacity = 0;
+            setTimeout(() => {
+                countryDetailsContainer.innerHTML = `
+                    <h4 class="text-xl font-semibold text-slate-800 mb-2">${country.title}</h4>
+                    <p>${country.content}</p>
+                `;
+                countryDetailsContainer.style.opacity = 1;
+            }, 150);
+
+            document.querySelectorAll('.country-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-amber-500', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-700');
+            });
+            const activeBtn = document.querySelector(`.country-btn[onclick="showCountry('${id}')"]`);
+            activeBtn.classList.add('active', 'bg-amber-500', 'text-white');
+            activeBtn.classList.remove('bg-white', 'text-slate-700');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            showProposal(1);
+            showCountry('uk');
+
+            const ctx = document.getElementById('kpiChart').getContext('2d');
+            const data = {
+                labels: ['Poveikis', 'Įgyvendinamumas', 'Kaina/Nauda', 'Rizikos valdymas', 'Įsisavinimas'],
+                datasets: [
+                    {
+                        label: 'Pareigūnų skyrimas',
+                        data: [9, 7, 8, 7, 8],
+                        fill: true,
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        borderColor: 'rgb(255, 99, 132)',
+                        pointBackgroundColor: 'rgb(255, 99, 132)',
+                    },
+                    {
+                        label: 'Teisėkūros „vartai“',
+                        data: [10, 8, 9, 8, 9],
+                        fill: true,
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        borderColor: 'rgb(54, 162, 235)',
+                        pointBackgroundColor: 'rgb(54, 162, 235)',
+                    },
+                    {
+                        label: 'Pirmininko pultas',
+                        data: [7, 9, 9, 9, 10],
+                        fill: true,
+                        backgroundColor: 'rgba(255, 205, 86, 0.2)',
+                        borderColor: 'rgb(255, 205, 86)',
+                        pointBackgroundColor: 'rgb(255, 205, 86)',
+                    }
+                ]
+            };
+            
+            const options = {
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: {
+                            display: true
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 10,
+                        pointLabels: {
+                            font: {
+                                size: 14
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.r !== null) {
+                                    label += context.parsed.r;
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            };
+
+            new Chart(ctx, {
+                type: 'radar',
+                data: data,
+                options: options
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 70) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
